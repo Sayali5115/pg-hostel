@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}PG Hostel{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="{{ url_for('static', filename='css/custom.css') }}" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- Mobile overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<nav class="sidebar" id="sidebar">
+
+  <!-- Brand -->
+  <div class="sidebar-brand d-flex align-items-center gap-2">
+    <div style="width:36px;height:36px;background:linear-gradient(135deg,#3b82f6,#1e3a5f);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <i class="bi bi-building-fill text-white" style="font-size:1.1rem;"></i>
+    </div>
+    <div>
+      <div class="brand-name">PG Hostel</div>
+      <div class="brand-sub">Admin Panel</div>
+    </div>
+  </div>
+
+  <!-- Admin info -->
+  {% if current_user.is_authenticated %}
+  <div class="d-flex align-items-center gap-2 px-3 py-2 mt-1" style="border-bottom:1px solid rgba(255,255,255,.07);">
+    <div class="admin-avatar">{{ current_user.name[0].upper() }}</div>
+    <div style="overflow:hidden;">
+      <div style="font-size:.8rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+        {{ current_user.name }}
+      </div>
+      <div style="font-size:.68rem;color:rgba(255,255,255,.4);">Administrator</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Nav -->
+  <div class="sidebar-section-label">Main</div>
+  <ul class="nav flex-column sidebar-nav">
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+         href="{{ url_for('dashboard') }}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-section-label">Management</div>
+  <ul class="nav flex-column sidebar-nav">
+    <li class="nav-item">
+      <a class="nav-link {% if 'student' in request.endpoint %}active{% endif %}"
+         href="{{ url_for('students') }}">
+        <i class="bi bi-people-fill"></i> Students
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if 'room' in request.endpoint %}active{% endif %}"
+         href="{{ url_for('rooms') }}">
+        <i class="bi bi-door-open-fill"></i> Rooms
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if 'allocation' in request.endpoint %}active{% endif %}"
+         href="{{ url_for('allocations') }}">
+        <i class="bi bi-key-fill"></i> Allocations
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if 'payment' in request.endpoint %}active{% endif %}"
+         href="{{ url_for('payments') }}">
+        <i class="bi bi-cash-coin"></i> Payments
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if 'notice' in request.endpoint %}active{% endif %}"
+         href="{{ url_for('notices') }}">
+        <i class="bi bi-megaphone-fill"></i> Notices
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-section-label">Account</div>
+  <ul class="nav flex-column sidebar-nav">
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint == 'settings' %}active{% endif %}"
+         href="{{ url_for('settings') }}">
+        <i class="bi bi-gear-fill"></i> Settings
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="{{ url_for('logout') }}">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-footer">
+    <div style="font-size:.68rem;color:rgba(255,255,255,.25);text-align:center;">PG Hostel v3.0</div>
+  </div>
+</nav>
+
+<!-- ===== MAIN WRAPPER ===== -->
+<div class="main-wrapper">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-sm btn-outline-secondary d-md-none" id="sidebarToggle">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      {% block topbar_actions %}{% endblock %}
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content-area">
+
+    <!-- Toast container for flash messages -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="toast align-items-center text-bg-{% if category == 'success' %}success{% elif category == 'danger' %}danger{% elif category == 'warning' %}warning text-dark{% else %}info{% endif %} border-0"
+             role="alert" aria-live="assertive" aria-atomic="true">
+          <div class="d-flex">
+            <div class="toast-body">
+              <i class="bi bi-{% if category == 'success' %}check-circle-fill{% elif category == 'danger' %}x-circle-fill{% elif category == 'warning' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %} me-2"></i>
+              {{ message }}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        </div>
+        {% endfor %}
+      {% endwith %}
+    </div>
+
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<!-- ===== GLOBAL CONFIRM MODAL ===== -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title fw-bold" id="confirmModalTitle">Confirm Action</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-2">
+        <p class="text-muted mb-0" id="confirmModalBody">Are you sure you want to proceed?</p>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form method="POST" id="confirmModalForm">
+          <button type="submit" class="btn btn-sm btn-danger" id="confirmModalBtn">Confirm</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

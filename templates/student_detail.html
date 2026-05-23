@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }}{% endblock %}
+{% block page_title %}Student Detail{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('students') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- Left: Info + Edit -->
+  <div class="col-md-4">
+
+    <!-- Student card -->
+    <div class="card data-card shadow-sm mb-3">
+      <div class="card-header"><i class="bi bi-person-fill me-2"></i>Student Info</div>
+      <div class="card-body">
+        <div class="text-center mb-3">
+          <div class="mx-auto mb-2" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#1e3a5f);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:#fff;">
+            {{ student.name[0].upper() }}
+          </div>
+          <div class="fw-bold fs-6">{{ student.name }}</div>
+          <div class="text-muted small">ID #{{ student.id }}</div>
+        </div>
+        <table class="table table-borderless table-sm mb-0" style="font-size:.85rem;">
+          <tr><td class="text-muted fw-semibold" style="width:38%">Email</td><td style="word-break:break-all;">{{ student.email }}</td></tr>
+          <tr><td class="text-muted fw-semibold">Phone</td><td>{{ student.phone or '—' }}</td></tr>
+          <tr><td class="text-muted fw-semibold">Address</td><td>{{ student.address or '—' }}</td></tr>
+          <tr><td class="text-muted fw-semibold">Joined</td><td>{{ student.joining_date }}</td></tr>
+        </table>
+      </div>
+      <div class="card-footer bg-transparent d-flex gap-2">
+        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editStudentModal">
+          <i class="bi bi-pencil me-1"></i>Edit
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-danger"
+                data-confirm-target="confirmModal"
+                data-action="{{ url_for('delete_student', student_id=student.id) }}"
+                onclick="setConfirm('Delete Student','Delete <strong>{{ student.name }}</strong> permanently?','Delete','btn-danger')">
+          <i class="bi bi-trash me-1"></i>Delete
+        </button>
+      </div>
+    </div>
+
+    <!-- Payment summary -->
+    <div class="card data-card shadow-sm">
+      <div class="card-header"><i class="bi bi-pie-chart-fill me-2"></i>Payment Summary</div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted small">Total Paid</span>
+          <span class="fw-bold text-success">₹{{ "%.2f"|format(payment_summary.total_paid or 0) }}</span>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted small">Total Pending</span>
+          <span class="fw-bold text-danger">₹{{ "%.2f"|format(payment_summary.total_pending or 0) }}</span>
+        </div>
+        <hr class="my-2"/>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted small fw-semibold">Total</span>
+          <span class="fw-bold">₹{{ "%.2f"|format((payment_summary.total_paid or 0) + (payment_summary.total_pending or 0)) }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right: Allocation + Payments -->
+  <div class="col-md-8">
+
+    <!-- Current allocation -->
+    <div class="card data-card shadow-sm mb-3">
+      <div class="card-header"><i class="bi bi-key-fill me-2"></i>Current Room Allocation</div>
+      <div class="card-body">
+        {% if current_allocation %}
+        <div class="row g-3 mb-3">
+          <div class="col-4">
+            <div class="text-muted small">Room</div>
+            <div class="fw-bold fs-5">{{ current_allocation.room_number }}</div>
+          </div>
+          <div class="col-4">
+            <div class="text-muted small">Floor</div>
+            <div class="fw-semibold">Floor {{ current_allocation.floor }}</div>
+          </div>
+          <div class="col-4">
+            <div class="text-muted small">Monthly Rent</div>
+            <div class="fw-semibold text-success">₹{{ "%.2f"|format(current_allocation.monthly_rent) }}</div>
+          </div>
+          <div class="col-4">
+            <div class="text-muted small">Start Date</div>
+            <div>{{ current_allocation.start_date }}</div>
+          </div>
+          <div class="col-4">
+            <div class="text-muted small">Occupancy</div>
+            <div>{{ current_allocation.current_occupancy }}/{{ current_allocation.capacity }}</div>
+          </div>
+          <div class="col-4">
+            <div class="text-muted small">Status</div>
+            <span class="badge badge-active">Active</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-warning"
+                data-confirm-target="confirmModal"
+                data-action="{{ url_for('end_allocation', allocation_id=current_allocation.id) }}"
+                onclick="setConfirm('End Allocation','End room allocation for <strong>{{ student.name }}</strong>? End date will be set to today.','End Allocation','btn-warning')">
+          <i class="bi bi-x-circle me-1"></i>End Allocation
+        </button>
+        {% else %}
+        <div class="empty-state py-3">
+          <i class="bi bi-key" style="font-size:2rem;"></i>
+          <p>No active room allocation.</p>
+          <a href="{{ url_for('add_allocation') }}" class="btn btn-sm btn-outline-primary">Allocate a Room</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Payment history -->
+    <div class="card data-card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-receipt me-2"></i>Payment History</span>
+        <a href="{{ url_for('add_payment') }}" class="btn btn-sm btn-outline-light py-0 px-2">+ Add</a>
+      </div>
+      <div class="card-body p-0">
+        {% if payment_history %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Month</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for p in payment_history %}
+              <tr {% if p.status == 'pending' %}class="table-warning"{% endif %}>
+                <td>{{ p.month }}</td>
+                <td class="fw-semibold">₹{{ "%.2f"|format(p.amount) }}</td>
+                <td class="text-muted">{{ p.payment_date or '—' }}</td>
+                <td><span class="badge badge-{{ p.status }}">{{ p.status.capitalize() }}</span></td>
+                <td>
+                  {% if p.status == 'pending' %}
+                  <form method="POST" action="{{ url_for('mark_paid', payment_id=p.id) }}">
+                    <button type="submit" class="btn btn-sm btn-success py-0 px-2">
+                      <i class="bi bi-check2"></i> Paid
+                    </button>
+                  </form>
+                  {% else %}
+                  <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state py-3">
+          <i class="bi bi-receipt" style="font-size:2rem;"></i>
+          <p>No payment records yet.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Edit Student Modal -->
+<div class="modal fade" id="editStudentModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header" style="background:#1e2a3a;color:#fff;">
+        <h6 class="modal-title fw-bold"><i class="bi bi-pencil me-2"></i>Edit Student Info</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('edit_student', student_id=student.id) }}" class="submit-loading">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="name" class="form-control" value="{{ student.name }}" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Phone</label>
+            <input type="text" name="phone" class="form-control" value="{{ student.phone or '' }}"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Address</label>
+            <textarea name="address" class="form-control" rows="2">{{ student.address or '' }}</textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-primary">
+            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+            <span class="btn-text">Save Changes</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setConfirm(title, body, btnText, btnClass) {
+  document.getElementById('confirmModalTitle').textContent = title;
+  document.getElementById('confirmModalBody').innerHTML = body;
+  const btn = document.getElementById('confirmModalBtn');
+  btn.textContent = btnText;
+  btn.className = 'btn btn-sm ' + btnClass;
+}
+</script>
+{% endblock %}

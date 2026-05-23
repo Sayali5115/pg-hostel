@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Payments{% endblock %}
+{% block page_title %}Payments{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('add_payment') }}" class="btn btn-warning btn-sm">
+    <i class="bi bi-plus-circle-fill me-1"></i>Add Payment
+  </a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Summary banner -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-md-4">
+    <div class="card shadow-sm border-0" style="border-radius:10px;border-left:4px solid #059669 !important;border-left-width:4px !important;">
+      <div class="card-body py-3" style="border-left:4px solid #059669;border-radius:10px;">
+        <div class="text-muted small">Collected — {{ current_month }}</div>
+        <div class="fw-bold fs-4 text-success">₹{{ "%.2f"|format(collected_this_month) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-md-4">
+    <div class="card shadow-sm border-0" style="border-radius:10px;">
+      <div class="card-body py-3" style="border-left:4px solid {% if pending_this_month > 0 %}#dc2626{% else %}#6b7280{% endif %};border-radius:10px;">
+        <div class="text-muted small">Pending — {{ current_month }}</div>
+        <div class="fw-bold fs-4 {% if pending_this_month > 0 %}text-danger{% else %}text-muted{% endif %}">
+          {{ pending_this_month }}
+          {% if pending_this_month > 0 %}
+          <span class="badge bg-danger ms-1" style="font-size:.6rem;">Action needed</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Month filter -->
+<form method="GET" action="{{ url_for('payments') }}" class="mb-3 d-flex align-items-center gap-2">
+  <label class="form-label mb-0 text-muted small fw-semibold">Filter by month:</label>
+  <select name="month" class="form-select form-select-sm" style="max-width:200px;" onchange="this.form.submit()">
+    <option value="">All months</option>
+    {% for m in months %}
+    <option value="{{ m }}" {% if m == month_filter %}selected{% endif %}>{{ m }}</option>
+    {% endfor %}
+  </select>
+  {% if month_filter %}
+  <a href="{{ url_for('payments') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-x"></i> Clear
+  </a>
+  {% endif %}
+</form>
+
+{% if payments %}
+<div class="card data-card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>#</th><th>Student</th><th>Room</th><th>Month</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+          <tr {% if p.status == 'pending' %}class="table-warning"{% endif %}>
+            <td class="text-muted">{{ p.id }}</td>
+            <td class="fw-semibold">{{ p.student_name }}</td>
+            <td>
+              {% if p.room_number %}
+              <span class="badge bg-secondary">{{ p.room_number }}</span>
+              {% else %}<span class="text-muted">—</span>{% endif %}
+            </td>
+            <td>{{ p.month }}</td>
+            <td class="fw-semibold">₹{{ "%.2f"|format(p.amount) }}</td>
+            <td class="text-muted">{{ p.payment_date or '—' }}</td>
+            <td>
+              <span class="badge badge-{{ p.status }}">
+                <i class="bi bi-{% if p.status == 'paid' %}check-circle-fill{% else %}clock-fill{% endif %} me-1"></i>
+                {{ p.status.capitalize() }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                {% if p.status == 'pending' %}
+                <form method="POST" action="{{ url_for('mark_paid', payment_id=p.id) }}">
+                  <button type="submit" class="btn btn-sm btn-success">
+                    <i class="bi bi-check2-circle me-1"></i>Mark Paid
+                  </button>
+                </form>
+                {% else %}
+                <form method="POST" action="{{ url_for('update_payment_status', payment_id=p.id) }}">
+                  <input type="hidden" name="status" value="pending"/>
+                  <input type="hidden" name="payment_date" value=""/>
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                  </button>
+                </form>
+                {% endif %}
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                        data-confirm-target="confirmModal"
+                        data-action="{{ url_for('delete_payment', payment_id=p.id) }}"
+                        onclick="setConfirm('Delete Payment','Delete this payment record for <strong>{{ p.student_name }}</strong>?','Delete','btn-danger')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="bi bi-receipt"></i>
+  <p>No payment records{% if month_filter %} for {{ month_filter }}{% endif %}.</p>
+  <a href="{{ url_for('add_payment') }}" class="btn btn-sm btn-warning">Add Payment →</a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setConfirm(title, body, btnText, btnClass) {
+  document.getElementById('confirmModalTitle').textContent = title;
+  document.getElementById('confirmModalBody').innerHTML = body;
+  const btn = document.getElementById('confirmModalBtn');
+  btn.textContent = btnText;
+  btn.className = 'btn btn-sm ' + btnClass;
+}
+</script>
+{% endblock %}

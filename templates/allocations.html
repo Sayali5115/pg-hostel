@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Allocations{% endblock %}
+{% block page_title %}Allocations{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('add_allocation') }}" class="btn btn-info text-white btn-sm">
+    <i class="bi bi-plus-circle-fill me-1"></i>Allocate Room
+  </a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Filter tabs -->
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item">
+    <a class="nav-link {% if tab == 'active' %}active fw-semibold{% endif %}"
+       href="{{ url_for('allocations', tab='active') }}">
+      Active <span class="badge bg-primary ms-1">{{ active_count }}</span>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if tab == 'ended' %}active fw-semibold{% endif %}"
+       href="{{ url_for('allocations', tab='ended') }}">
+      Ended <span class="badge bg-secondary ms-1">{{ ended_count }}</span>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if tab == 'all' %}active fw-semibold{% endif %}"
+       href="{{ url_for('allocations', tab='all') }}">
+      All <span class="badge bg-dark ms-1">{{ all_count }}</span>
+    </a>
+  </li>
+</ul>
+
+{% if allocations %}
+<div class="card data-card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>#</th><th>Student</th><th>Room</th><th>Floor</th>
+            <th>Rent/mo</th><th>Start Date</th><th>End Date</th><th>Status</th>
+            {% if tab != 'ended' %}<th>Action</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in allocations %}
+          <tr>
+            <td class="text-muted">{{ a.id }}</td>
+            <td>
+              <div class="fw-semibold">{{ a.student_name }}</div>
+              <div class="text-muted" style="font-size:.78rem;">{{ a.email }}</div>
+            </td>
+            <td><span class="badge bg-secondary">{{ a.room_number }}</span></td>
+            <td>Floor {{ a.floor }}</td>
+            <td class="text-success fw-semibold">₹{{ "%.2f"|format(a.monthly_rent) }}</td>
+            <td>{{ a.start_date }}</td>
+            <td>{{ a.end_date or '—' }}</td>
+            <td><span class="badge badge-{{ a.status }}">{{ a.status.capitalize() }}</span></td>
+            {% if tab != 'ended' %}
+            <td>
+              {% if a.status == 'active' %}
+              <button type="button" class="btn btn-sm btn-warning"
+                      data-confirm-target="confirmModal"
+                      data-action="{{ url_for('end_allocation', allocation_id=a.id) }}"
+                      onclick="setConfirm('End Allocation','End allocation for <strong>{{ a.student_name }}</strong>? End date will be set to today.','End Allocation','btn-warning')">
+                <i class="bi bi-x-circle me-1"></i>End
+              </button>
+              {% else %}
+              <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="bi bi-key"></i>
+  <p>No {{ tab }} allocations found.</p>
+  {% if tab == 'active' %}
+  <a href="{{ url_for('add_allocation') }}" class="btn btn-sm btn-info text-white">Allocate a Room →</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setConfirm(title, body, btnText, btnClass) {
+  document.getElementById('confirmModalTitle').textContent = title;
+  document.getElementById('confirmModalBody').innerHTML = body;
+  const btn = document.getElementById('confirmModalBtn');
+  btn.textContent = btnText;
+  btn.className = 'btn btn-sm ' + btnClass;
+}
+</script>
+{% endblock %}

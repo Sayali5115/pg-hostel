@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Rooms{% endblock %}
+{% block page_title %}Rooms{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('add_room') }}" class="btn btn-success btn-sm">
+    <i class="bi bi-plus-square-fill me-1"></i>Add Room
+  </a>
+{% endblock %}
+
+{% block content %}
+
+{% if rooms %}
+<div class="card data-card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>Room No.</th><th>Floor</th><th>Capacity</th><th>Occupancy</th><th>Rent/mo</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for r in rooms %}
+          {% set pct = ((r.current_occupancy / r.capacity) * 100) | int if r.capacity > 0 else 0 %}
+          {% if pct == 0 %}{% set bar_class = 'occ-green' %}
+          {% elif pct < 100 %}{% set bar_class = 'occ-orange' %}
+          {% else %}{% set bar_class = 'occ-red' %}{% endif %}
+          <tr>
+            <td><strong>{{ r.room_number }}</strong></td>
+            <td>Floor {{ r.floor }}</td>
+            <td>{{ r.capacity }} bed{{ 's' if r.capacity > 1 }}</td>
+            <td style="min-width:130px;">
+              <div class="d-flex align-items-center gap-2">
+                <div class="occ-bar flex-grow-1">
+                  <div class="occ-bar-fill {{ bar_class }}" style="width:{{ pct }}%;"></div>
+                </div>
+                <small class="text-muted" style="white-space:nowrap;">{{ r.current_occupancy }}/{{ r.capacity }}</small>
+              </div>
+            </td>
+            <td class="fw-semibold text-success">₹{{ "%.2f"|format(r.monthly_rent) }}</td>
+            <td>
+              {% if r.status == 'available' and r.current_occupancy == 0 %}
+                <span class="badge badge-available"><i class="bi bi-check-circle-fill me-1"></i>Available</span>
+              {% elif r.status == 'available' and r.current_occupancy > 0 %}
+                <span class="badge badge-partial"><i class="bi bi-dash-circle-fill me-1"></i>Partial</span>
+              {% else %}
+                <span class="badge badge-full"><i class="bi bi-x-circle-fill me-1"></i>Full</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <button class="btn btn-sm btn-outline-primary"
+                        data-bs-toggle="modal" data-bs-target="#editRoomModal{{ r.id }}">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                        data-confirm-target="confirmModal"
+                        data-action="{{ url_for('delete_room', room_id=r.id) }}"
+                        onclick="setConfirm('Delete Room','Delete room <strong>{{ r.room_number }}</strong>? This cannot be undone.','Delete','btn-danger')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Summary -->
+<div class="d-flex gap-2 mt-3">
+  <span class="badge bg-success fs-6">{{ rooms | selectattr('status','equalto','available') | list | length }} Available</span>
+  <span class="badge bg-danger fs-6">{{ rooms | selectattr('status','equalto','full') | list | length }} Full</span>
+  <span class="badge bg-secondary fs-6">{{ rooms | length }} Total</span>
+</div>
+
+<!-- Edit modals -->
+{% for r in rooms %}
+<div class="modal fade" id="editRoomModal{{ r.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header" style="background:#1e2a3a;color:#fff;">
+        <h6 class="modal-title fw-bold"><i class="bi bi-pencil me-2"></i>Edit Room {{ r.room_number }}</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('edit_room', room_id=r.id) }}" class="submit-loading">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Capacity</label>
+            <input type="number" name="capacity" class="form-control" value="{{ r.capacity }}" min="1" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Monthly Rent (₹)</label>
+            <input type="number" name="monthly_rent" class="form-control" value="{{ r.monthly_rent }}" min="0" step="0.01" required/>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-primary">
+            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+            <span class="btn-text">Save</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="empty-state">
+  <i class="bi bi-door-open"></i>
+  <p>No rooms added yet.</p>
+  <a href="{{ url_for('add_room') }}" class="btn btn-sm btn-success">Add First Room →</a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setConfirm(title, body, btnText, btnClass) {
+  document.getElementById('confirmModalTitle').textContent = title;
+  document.getElementById('confirmModalBody').innerHTML = body;
+  const btn = document.getElementById('confirmModalBtn');
+  btn.textContent = btnText;
+  btn.className = 'btn btn-sm ' + btnClass;
+}
+</script>
+{% endblock %}

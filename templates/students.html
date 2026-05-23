@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block page_title %}Students{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('add_student') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-person-plus-fill me-1"></i>Add Student
+  </a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Search -->
+<form method="GET" action="{{ url_for('students') }}" class="mb-3">
+  <div class="input-group" style="max-width:380px;">
+    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+    <input type="text" name="search" id="searchInput" class="form-control border-start-0 ps-1"
+           placeholder="Search by name or phone…" value="{{ search }}"/>
+    {% if search %}
+    <a href="{{ url_for('students') }}" class="btn btn-outline-secondary" id="clearSearch">
+      <i class="bi bi-x"></i>
+    </a>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Search</button>
+  </div>
+</form>
+{% if search %}
+<p class="text-muted small mb-2">{{ students|length }} result(s) for "<strong>{{ search }}</strong>"</p>
+{% endif %}
+
+{% if students %}
+<div class="card data-card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>#</th><th>Name</th><th>Phone</th><th>Email</th>
+            <th>Joining Date</th><th>Room</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td class="text-muted">{{ s.id }}</td>
+            <td>
+              <a href="{{ url_for('student_detail', student_id=s.id) }}"
+                 class="fw-semibold text-decoration-none text-dark">{{ s.name }}</a>
+            </td>
+            <td>{{ s.phone or '—' }}</td>
+            <td class="text-muted" style="font-size:.82rem;">{{ s.email }}</td>
+            <td>{{ s.joining_date }}</td>
+            <td>
+              {% if s.allocated_room %}
+                <span class="badge badge-active"><i class="bi bi-door-open-fill me-1"></i>{{ s.allocated_room }}</span>
+              {% else %}
+                <span class="badge bg-light text-muted border">Not Allocated</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{{ url_for('student_detail', student_id=s.id) }}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                        data-confirm-target="confirmModal"
+                        data-action="{{ url_for('delete_student', student_id=s.id) }}"
+                        onclick="setConfirm('Delete Student','Delete <strong>{{ s.name }}</strong>? This also removes their allocations and payments.','Delete','btn-danger')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="bi bi-people"></i>
+  <p>{% if search %}No students found for "{{ search }}".{% else %}No students added yet.{% endif %}</p>
+  {% if search %}
+    <a href="{{ url_for('students') }}" class="btn btn-sm btn-outline-secondary me-2">Clear Search</a>
+  {% endif %}
+  <a href="{{ url_for('add_student') }}" class="btn btn-sm btn-primary">Add First Student →</a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setConfirm(title, body, btnText, btnClass) {
+  document.getElementById('confirmModalTitle').textContent = title;
+  document.getElementById('confirmModalBody').innerHTML = body;
+  const btn = document.getElementById('confirmModalBtn');
+  btn.textContent = btnText;
+  btn.className = 'btn btn-sm ' + btnClass;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Add Room{% endblock %}
+{% block page_title %}Add Room{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('rooms') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card shadow-sm">
+  <div class="card-header" style="background:#1e2a3a;color:#fff;border-radius:12px 12px 0 0;">
+    <i class="bi bi-plus-square-fill me-2"></i>New Room
+  </div>
+  <div class="card-body p-4">
+    <form method="POST" action="{{ url_for('add_room') }}" class="submit-loading">
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label class="form-label">Room Number <span class="text-danger">*</span></label>
+          <input type="text" name="room_number" class="form-control" placeholder="e.g. 101, A-202" required/>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Floor <span class="text-danger">*</span></label>
+          <input type="number" name="floor" class="form-control" placeholder="e.g. 1" min="0" required/>
+          <div class="form-text">Use 0 for ground floor.</div>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Capacity (beds) <span class="text-danger">*</span></label>
+          <input type="number" name="capacity" class="form-control" value="1" min="1" required/>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Monthly Rent (₹) <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <span class="input-group-text">₹</span>
+            <input type="number" name="monthly_rent" class="form-control" placeholder="e.g. 5000" min="0" step="0.01" required/>
+          </div>
+        </div>
+        <div class="col-12 mt-2">
+          <button type="submit" class="btn btn-success px-4">
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            <span class="btn-text"><i class="bi bi-check-lg me-1"></i>Add Room</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

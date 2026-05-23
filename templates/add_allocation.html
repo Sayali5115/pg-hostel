@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Allocate Room{% endblock %}
+{% block page_title %}Allocate Room{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('allocations') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+{% endblock %}
+
+{% block content %}
+{% if not students %}
+<div class="alert alert-warning d-flex gap-2">
+  <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+  <div>All students already have an active allocation, or no students exist.
+    <a href="{{ url_for('add_student') }}" class="alert-link">Add a student first.</a>
+  </div>
+</div>
+{% elif not rooms %}
+<div class="alert alert-warning d-flex gap-2">
+  <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+  <div>No available rooms right now.
+    <a href="{{ url_for('add_room') }}" class="alert-link">Add a room</a> or wait for one to free up.
+  </div>
+</div>
+{% else %}
+<div class="card form-card shadow-sm">
+  <div class="card-header" style="background:#1e2a3a;color:#fff;border-radius:12px 12px 0 0;">
+    <i class="bi bi-key-fill me-2"></i>New Allocation
+  </div>
+  <div class="card-body p-4">
+    <form method="POST" action="{{ url_for('add_allocation') }}" class="submit-loading">
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label class="form-label">Student <span class="text-danger">*</span></label>
+          <select name="student_id" class="form-select" required>
+            <option value="">— Select student —</option>
+            {% for s in students %}
+            <option value="{{ s.id }}">{{ s.name }} ({{ s.email }})</option>
+            {% endfor %}
+          </select>
+          <div class="form-text">Only students without an active allocation shown.</div>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Room <span class="text-danger">*</span></label>
+          <select name="room_id" class="form-select" required>
+            <option value="">— Select room —</option>
+            {% for r in rooms %}
+            <option value="{{ r.id }}">
+              Room {{ r.room_number }} — Floor {{ r.floor }} — ₹{{ "%.2f"|format(r.monthly_rent) }}/mo
+              ({{ r.current_occupancy }}/{{ r.capacity }} occupied)
+            </option>
+            {% endfor %}
+          </select>
+          <div class="form-text">Only available rooms shown.</div>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Start Date <span class="text-danger">*</span></label>
+          <input type="date" name="start_date" class="form-control" value="{{ today }}" required/>
+        </div>
+        <div class="col-12 mt-2">
+          <button type="submit" class="btn btn-info text-white px-4">
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            <span class="btn-text"><i class="bi bi-check-lg me-1"></i>Allocate Room</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

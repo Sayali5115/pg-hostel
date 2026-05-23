@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Post Notice{% endblock %}
+{% block page_title %}Post Notice{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('notices') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="card form-card shadow-sm">
+  <div class="card-header" style="background:#1e2a3a;color:#fff;border-radius:12px 12px 0 0;">
+    <i class="bi bi-megaphone-fill me-2"></i>New Notice
+  </div>
+  <div class="card-body p-4">
+    <form method="POST" action="{{ url_for('add_notice') }}" class="submit-loading">
+      <div class="mb-3">
+        <label class="form-label">Title <span class="text-danger">*</span></label>
+        <input type="text" name="title" class="form-control"
+               placeholder="e.g. Water supply disruption on 25th May" required/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Message <span class="text-danger">*</span></label>
+        <textarea name="message" class="form-control" rows="4"
+                  placeholder="Write the full notice here…" required></textarea>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Date</label>
+        <input type="date" name="posted_date" class="form-control" value="{{ today }}"/>
+      </div>
+      <button type="submit" class="btn btn-primary px-4">
+        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+        <span class="btn-text"><i class="bi bi-megaphone-fill me-1"></i>Post Notice</span>
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

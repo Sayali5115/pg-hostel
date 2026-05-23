@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- Change Password -->
+  <div class="col-md-6">
+    <div class="card data-card shadow-sm">
+      <div class="card-header"><i class="bi bi-lock-fill me-2"></i>Change Password</div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('settings') }}" class="submit-loading">
+          <input type="hidden" name="action" value="change_password"/>
+          <div class="mb-3">
+            <label class="form-label">Current Password</label>
+            <input type="password" name="current_password" class="form-control" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">New Password</label>
+            <input type="password" name="new_password" class="form-control"
+                   minlength="6" required placeholder="Min. 6 characters"/>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Confirm New Password</label>
+            <input type="password" name="confirm_password" class="form-control" required/>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            <span class="btn-text"><i class="bi bi-lock me-1"></i>Update Password</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hostel Name -->
+  <div class="col-md-6">
+    <div class="card data-card shadow-sm">
+      <div class="card-header"><i class="bi bi-building-fill me-2"></i>Hostel Settings</div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('settings') }}" class="submit-loading">
+          <input type="hidden" name="action" value="update_hostel_name"/>
+          <div class="mb-4">
+            <label class="form-label">Hostel Name</label>
+            <input type="text" name="hostel_name" class="form-control"
+                   value="{{ hostel_name }}" required placeholder="e.g. Sunrise PG Hostel"/>
+            <div class="form-text">This name appears in the sidebar and dashboard.</div>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            <span class="btn-text"><i class="bi bi-check-lg me-1"></i>Save Settings</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Admin info -->
+    <div class="card data-card shadow-sm mt-3">
+      <div class="card-header"><i class="bi bi-person-badge-fill me-2"></i>Admin Account</div>
+      <div class="card-body">
+        <table class="table table-borderless table-sm mb-0" style="font-size:.85rem;">
+          <tr><td class="text-muted fw-semibold" style="width:35%">Name</td><td>{{ current_user.name }}</td></tr>
+          <tr><td class="text-muted fw-semibold">Email</td><td>{{ current_user.email }}</td></tr>
+          <tr><td class="text-muted fw-semibold">Role</td><td><span class="badge bg-primary">Administrator</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
